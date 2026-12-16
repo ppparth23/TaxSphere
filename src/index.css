@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-twilight: #141019;
+    --surface-glass-light: rgba(255, 255, 255, 0.72);
+    --surface-glass-warm: rgba(250, 240, 234, 0.76);
+    --surface-glass-dark: rgba(24, 19, 29, 0.58);
+    --ink-primary: #141316;
+    --ink-secondary: #524C48;
+    --accent-obsidian: #141316;
+    --accent-amber: #B46927;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #141019;
+    color: #141316;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-condensed {
+    font-family: 'Antonio', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ============================================================================
+   PURE MULTI-STOP ANIMATED GRADIENT CANVAS (NO BACKGROUND IMAGE)
+   ============================================================================ */
+.taxsphere-canvas {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #141019;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(212, 134, 68, 0.38) 0%, transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(164, 118, 224, 0.34) 0%, transparent 48%),
+    radial-gradient(circle at 74% 84%, rgba(214, 116, 146, 0.28) 0%, transparent 50%),
+    radial-gradient(circle at 22% 82%, rgba(92, 128, 214, 0.24) 0%, transparent 52%),
+    linear-gradient(140deg, #120E18 0%, #23182A 32%, #2F1D24 66%, #16111B 100%);
+  background-attachment: fixed;
+}
+
+@keyframes auroraDriftOne {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6vw, 4vh, 0) scale(1.12);
+  }
+}
+
+@keyframes auroraDriftTwo {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-7vw, 5vh, 0) scale(1.08);
+  }
+}
+
+@keyframes auroraDriftThree {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5vw, -6vh, 0) scale(1.14);
+  }
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(76px);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.ambient-orb-1 {
+  top: -10%;
+  left: -8%;
+  width: min(56vw, 620px);
+  height: min(56vw, 620px);
+  background: radial-gradient(circle, rgba(242, 162, 88, 0.44) 0%, rgba(180, 105, 39, 0.14) 55%, transparent 75%);
+  animation: auroraDriftOne 18s ease-in-out infinite;
+}
+
+.ambient-orb-2 {
+  top: 6%;
+  right: -10%;
+  width: min(54vw, 600px);
+  height: min(54vw, 600px);
+  background: radial-gradient(circle, rgba(168, 124, 240, 0.42) 0%, rgba(114, 80, 198, 0.14) 55%, transparent 75%);
+  animation: auroraDriftTwo 22s ease-in-out infinite;
+}
+
+.ambient-orb-3 {
+  bottom: -14%;
+  left: 20%;
+  width: min(60vw, 660px);
+  height: min(60vw, 660px);
+  background: radial-gradient(circle, rgba(235, 126, 152, 0.34) 0%, rgba(166, 74, 112, 0.12) 55%, transparent 75%);
+  animation: auroraDriftThree 25s ease-in-out infinite;
+}
+
+.ambient-orb-4 {
+  bottom: 10%;
+  right: 12%;
+  width: min(44vw, 480px);
+  height: min(44vw, 480px);
+  background: radial-gradient(circle, rgba(108, 164, 242, 0.28) 0%, rgba(58, 96, 180, 0.1) 58%, transparent 76%);
+  animation: auroraDriftOne 28s ease-in-out infinite reverse;
+}
+
+/* ============================================================================
+   UNIFIED GLASSMORPHISM SURFACES ALL ALONG THE UI
+   ============================================================================ */
+
+/* Smoked Translucent Floating Glass Capsule (Auth Top/Bottom & App Footer) */
+.glass-capsule-dark {
+  background: linear-gradient(135deg, rgba(24, 20, 31, 0.56) 0%, rgba(44, 34, 48, 0.42) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Frosted Glass Top Navigation Bar */
+.glass-nav {
+  background: linear-gradient(135deg, rgba(255, 252, 249, 0.74) 0%, rgba(244, 236, 232, 0.62) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  box-shadow:
+    0 18px 40px -14px rgba(10, 8, 14, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Smartphone Floating Bottom Thumb Dock */
+.glass-mobile-dock {
+  background: linear-gradient(135deg, rgba(255, 251, 248, 0.82) 0%, rgba(242, 234, 236, 0.72) 100%);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 18px 44px -10px rgba(12, 9, 18, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Main Spatial Frosted Frame (Auth Hero Glass Shell) */
+.glass-frame-hero {
+  background: linear-gradient(150deg, rgba(255, 252, 248, 0.64) 0%, rgba(242, 234, 234, 0.52) 55%, rgba(235, 224, 228, 0.56) 100%);
+  backdrop-filter: blur(34px) saturate(175%);
+  -webkit-backdrop-filter: blur(34px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow:
+    0 34px 72px -18px rgba(8, 6, 14, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Primary Workspace Frosted Glass Card (Crisp High Contrast + Authentic Translucency) */
+.glass-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 253, 250, 0.78) 0%, rgba(246, 240, 236, 0.68) 100%);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  box-shadow:
+    0 18px 40px -16px rgba(12, 10, 18, 0.36),
+    0 1px 3px rgba(12, 10, 18, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 24px 48px -16px rgba(12, 10, 18, 0.42),
+    0 2px 6px rgba(12, 10, 18, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+/* Warm Champagne-Lavender Frosted Glass Accent Card */
+.glass-card-lavender {
+  position: relative;
+  background: linear-gradient(145deg, rgba(255, 248, 242, 0.82) 0%, rgba(244, 229, 236, 0.70) 55%, rgba(235, 224, 244, 0.72) 100%);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  border: 1px solid rgba(255, 252, 248, 0.76);
+  box-shadow:
+    0 20px 42px -16px rgba(12, 10, 18, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+.glass-card-lavender:hover {
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 26px 50px -16px rgba(12, 10, 18, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Translucent Nested Glass Surface (Inputs, Sub-tiles, Popovers) */
+.glass-subcard {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Obsidian Active Pill Button */
+.glass-pill-active {
+  background: linear-gradient(135deg, #211D28 0%, #121016 100%);
+  box-shadow:
+    0 8px 22px -6px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* Crisp Specular Light Glass Pill Button */
+.glass-pill-light {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #141316;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Hide scrollbars inside horizontal pill scrollers while retaining scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body, .taxsphere-canvas {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+  .glass-card, .glass-card-lavender, .glass-frame-hero, .glass-subcard {
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+}

@@ -1,0 +1,13 @@
+package com.taxsphere.corporate;
+
+public enum LedgerCategory {
+    CLOUD_AND_SAAS,
+    IT_HARDWARE,
+    LOGISTICS_AND_FREIGHT,
+    TRAVEL_AND_LODGING,
+    OFFICE_SUPPLIES,
+    PROFESSIONAL_SERVICES,
+    MARKETING_AND_ADS,
+    UTILITIES_AND_RENT,
+    GENERAL_EXPENSE
+}

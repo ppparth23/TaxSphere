@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxSphere AI — Local Ollama Tax Assistant</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --user-bubble: #1d4ed8;
+      --bot-bubble: #1e293b;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.3px; }
+    .badge {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 600;
+      background: #1e293b; color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge.live { color: #a7f3d0; border-color: var(--ok); background: rgba(16,185,129,0.12); }
+    .badge.offline { color: #fde68a; border-color: var(--warn); background: rgba(245,158,11,0.12); }
+    .controls { display: flex; align-items: center; gap: 10px; }
+    select, button {
+      background: #1f2937; color: var(--text); border: 1px solid #374151;
+      padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    main { flex: 1; display: flex; flex-direction: column; max-width: 920px; width: 100%; margin: 0 auto; overflow: hidden; }
+    .suggestions {
+      padding: 12px 16px 4px; display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .chip {
+      font-size: 0.78rem; padding: 6px 11px; border-radius: 999px; background: #1e293b;
+      border: 1px solid #334155; color: #cbd5e1; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    #messages {
+      flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .msg { max-width: 82%; padding: 12px 15px; border-radius: 14px; line-height: 1.5; font-size: 0.94rem; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: var(--user-bubble); border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-start; background: var(--bot-bubble); border: 1px solid #334155; border-bottom-left-radius: 4px; }
+    .meta { margin-top: 8px; font-size: 0.72rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .source-tag { background: #0f172a; border: 1px solid #334155; padding: 2px 7px; border-radius: 6px; }
+    form {
+      padding: 14px 16px; background: var(--panel); border-top: 1px solid var(--border);
+      display: flex; gap: 10px;
+    }
+    input[type="text"] {
+      flex: 1; background: #0f172a; color: var(--text); border: 1px solid #334155;
+      border-radius: 10px; padding: 11px 14px; font-size: 0.95rem; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .send-btn { background: var(--accent-dark); border: none; font-weight: 600; padding: 0 20px; }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>TaxSphere AI · Local Ollama</h1>
+      <span id="statusBadge" class="badge">Checking Ollama...</span>
+    </div>
+    <div class="controls">
+      <label for="roleSelect" style="font-size:0.82rem;color:var(--muted);">Demo Persona:</label>
+      <select id="roleSelect">
+        <option value="salaried:salaried123">Salaried Advisor (salaried)</option>
+        <option value="corp:corp123">Corporate Finance (corp / ACME-IND)</option>
+        <option value="gig:gig123">Gig Worker (gig / gig-user-01)</option>
+        <option value="admin:admin123">Platform Admin (admin)</option>
+      </select>
+      <button type="button" id="newChatBtn">New Chat</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="suggestions" class="suggestions"></div>
+    <div id="messages"></div>
+    <form id="chatForm">
+      <input id="chatInput" type="text" placeholder="Ask about Old vs New Regime, 80C/80D, marginal relief, your Tax Wallet, or GST audit risks..." autocomplete="off" required />
+      <button id="sendBtn" class="send-btn" type="submit">Send</button>
+    </form>
+  </main>
+
+  <script>
+    const promptsByRole = {
+      "salaried:salaried123": [
+        "How does Section 87A marginal relief work above Rs 12 lakh?",
+        "What deductions are still available in the New Tax Regime?",
+        "Compare Old vs New Tax Regime slabs for AY 2026-27",
+        "Summarize my saved tax profile and active tax limits"
+      ],
+      "corp:corp123": [
+        "Summarize our ACME-IND corporate GST audit status and open risk alerts",
+        "Why does a missing GSTR-2B entry block Input Tax Credit?",
+        "What are the 5 GST invoice anomaly checks in TaxSphere?"
+      ],
+      "gig:gig123": [
+        "Check my Gig Tax Wallet balance and merged income across platforms",
+        "How does Section 44ADA presumptive taxation help freelancers?",
+        "What are the four quarterly advance tax deadlines?"
+      ],
+      "admin:admin123": [
+        "Summarize the currently active annual TaxSphere tax rules",
+        "Give a combined status of corporate ACME-IND audit and gig-user-01 wallet"
+      ]
+    };
+
+    let sessionId = "web-" + Math.random().toString(36).substring(2, 10);
+    const messagesEl = document.getElementById("messages");
+    const suggestionsEl = document.getElementById("suggestions");
+    const roleSelect = document.getElementById("roleSelect");
+    const statusBadge = document.getElementById("statusBadge");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function authHeader() {
+      return "Basic " + btoa(roleSelect.value);
+    }
+
+    function renderSuggestions() {
+      suggestionsEl.innerHTML = "";
+      (promptsByRole[roleSelect.value] || []).forEach(prompt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = prompt;
+        btn.onclick = () => { chatInput.value = prompt; chatForm.requestSubmit(); };
+        suggestionsEl.appendChild(btn);
+      });
+    }
+
+    function addBubble(text, who, meta = null) {
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.textContent = text;
+      if (meta) {
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "meta";
+        const eng = document.createElement("span");
+        eng.textContent = `Engine: ${meta.engine} (${meta.model})`;
+        metaDiv.appendChild(eng);
+        (meta.sourcesUsed || []).forEach(s => {
+          const tag = document.createElement("span");
+          tag.className = "source-tag";
+          tag.textContent = s;
+          metaDiv.appendChild(tag);
+        });
+        div.appendChild(metaDiv);
+      }
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function checkStatus() {
+      try {
+        const res = await fetch("/api/v1/chat/status", { headers: { Authorization: authHeader() } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data.ollamaReachable && data.modelInstalled) {
+          statusBadge.className = "badge live";
+          statusBadge.textContent = `Live Ollama (${data.model}) · ${data.ragKnowledgeChunksLoaded} RAG docs · 100% Local`;
+        } else if (data.ollamaReachable && !data.modelInstalled) {
+          statusBadge.className = "badge offline";
+          statusBadge.textContent = `Ollama Up · Run: ollama pull ${data.model}`;
+        } else {
+          statusBadge.className = "badge offline";
+          statusBadge.textContent = `Offline RAG Mode · Start Ollama (port 11434)`;
+        }
+      } catch (e) {
+        statusBadge.className = "badge offline";
+        statusBadge.textContent = "Backend unreachable";
+      }
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      addBubble(text, "user");
+      chatInput.value = "";
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/v1/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader() },
+          body: JSON.stringify({ message: text, sessionId })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addBubble("Error: " + (data.message || data.error || res.status), "bot");
+        } else {
+          sessionId = data.sessionId;
+          addBubble(data.reply, "bot", data);
+        }
+      } catch (err) {
+        addBubble("Network error: " + err.message, "bot");
+      } finally {
+        sendBtn.disabled = false;
+        chatInput.focus();
+      }
+    });
+
+    function resetChat() {
+      sessionId = "web-" + Math.random().toString(36).substring(2, 10);
+      messagesEl.innerHTML = "";
+      addBubble("Hi! I'm TaxSphere AI running 100% locally via Ollama. Ask any Indian Income Tax or GST question, or click a quick prompt above.", "bot");
+      renderSuggestions();
+      checkStatus();
+    }
+
+    roleSelect.addEventListener("change", resetChat);
+    document.getElementById("newChatBtn").addEventListener("click", resetChat);
+    resetChat();
+  </script>
+</body>
+</html>

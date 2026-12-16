@@ -1,0 +1,79 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: taxsphere-backend
+  datasource:
+    url: jdbc:h2:mem:taxspheredb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 500
+        order_inserts: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+  ai:
+    model:
+      chat: ollama
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:llama3.2:1b}
+          temperature: 0.3
+          num-predict: 512
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+taxsphere:
+  webhook:
+    hmac-secret: ${TAXSPHERE_WEBHOOK_SECRET:dev-hmac-secret-change-in-prod}
+    max-replay-age-seconds: 300
+  gig:
+    default-tax-reserve-rate: 0.10
+  chatbot:
+    # Live DB context (TaxProfile, TaxWallet, AuditReport, Rules) is ALWAYS pre-injected accurately.
+    # Set true if using a larger tool-calling model like qwen2.5:3b or llama3.2:3b.
+    enable-tool-calling: ${TAXSPHERE_OLLAMA_TOOLS:false}
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:5173
+
+---
+# Activate with: --spring.profiles.active=prod
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:postgresql://localhost:5432/taxsphere
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:taxsphere}
+    password: ${DB_PASSWORD:taxsphere}
+  h2:
+    console:
+      enabled: false

@@ -1,5 +1,42 @@
-﻿target/
+# Secrets & environment files (preserve tracked .env.example templates)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Node dependencies
+node_modules/
+
+# Build, Maven, and Vite/PWA outputs
+target/
+dist/
+dev-dist/
+build/
+out/
+*.tsbuildinfo
+
+# Logs & caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/
+
+# OS & IDE / machine-specific files
+.DS_Store
+Thumbs.db
+desktop.ini
 .idea/
 *.iml
 .vscode/
-.env
+*.swp
+*.swo
+
+# Separate legacy prototype directory & archive (kept locally)
+taxsphere-backend-v2/
+taxsphere-backend-v2.zip

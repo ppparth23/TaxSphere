@@ -1,0 +1,6 @@
+{
+  "name": "TaxSphere",
+  "description": "AI-powered personal tax, salary, investment, insurance, and wealth management platform for salaried individuals in India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
